@@ -1,0 +1,828 @@
+@charset "UTF-8";
+
+/**
+ * AstraMigrate Documentation – Stylesheet
+ * ========================================
+ * Version: 1.0.0
+ * Designed to complement Astra.css (main app)
+ */
+
+/* ============================================================================
+   IMPORTS & VARIABLES
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+    /* Brand */
+    --color-primary:        #0EA5E9;
+    --color-primary-dark:   #0284C7;
+    --color-primary-darker: #0369A1;
+    --color-primary-light:  #E0F2FE;
+    --color-primary-ultra:  #F0F9FF;
+
+    /* Neutrals */
+    --color-bg:             #F8FAFC;
+    --color-surface:        #FFFFFF;
+    --color-border:         #E2E8F0;
+    --color-border-light:   #F1F5F9;
+    --color-text:           #0F172A;
+    --color-text-secondary: #475569;
+    --color-text-muted:     #94A3B8;
+
+    /* Functional */
+    --color-callout-bg:     #F0F9FF;
+    --color-callout-border: #BAE6FD;
+    --color-code-bg:        #F1F5F9;
+    --color-code-block-bg:  #1E293B;
+    --color-code-text:      #E2E8F0;
+    --color-success:        #10B981;
+    --color-warning:        #F59E0B;
+    --color-error:          #EF4444;
+
+    /* Spacing & sizing */
+    --sidebar-width:        280px;
+    --content-max-width:    880px;
+    --radius-sm:            6px;
+    --radius-md:            10px;
+    --radius-lg:            16px;
+    --radius-xl:            20px;
+    --shadow-sm:            0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md:            0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg:            0 8px 30px rgba(0,0,0,0.08);
+
+    /* Transitions */
+    --transition-fast:      0.15s ease;
+    --transition-normal:    0.25s ease;
+}
+
+/* ============================================================================
+   RESET & BASE
+   ============================================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+a:hover {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ============================================================================
+   LAYOUT – SIDEBAR + CONTENT
+   ============================================================================ */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ============================================================================
+   SIDEBAR
+   ============================================================================ */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+    padding: 28px 20px 40px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition-normal);
+}
+
+/* Custom scrollbar for sidebar */
+.sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 4px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--color-text);
+    letter-spacing: -0.3px;
+}
+
+.logo span {
+    color: var(--color-primary);
+}
+
+.sidebar-subtitle {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+.sidebar-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--color-text-muted);
+    margin-top: 32px;
+    margin-bottom: 10px;
+    padding-left: 12px;
+}
+
+/* ---- TOC List ---- */
+
+.toc-list {
+    list-style: none;
+    flex: 1;
+}
+
+.toc-item {
+    margin-bottom: 1px;
+}
+
+.toc-link {
+    display: block;
+    padding: 7px 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    border-left: 2px solid transparent;
+}
+
+.toc-link:hover {
+    color: var(--color-primary);
+    background: var(--color-primary-ultra);
+    text-decoration: none;
+}
+
+.toc-link.active {
+    color: var(--color-primary);
+    background: var(--color-primary-light);
+    border-left-color: var(--color-primary);
+    font-weight: 600;
+}
+
+/* Sub-list */
+.toc-sublist {
+    list-style: none;
+    padding-left: 14px;
+    margin-top: 2px;
+    margin-bottom: 4px;
+}
+
+.toc-sublist .toc-link {
+    font-size: 12.5px;
+    padding: 5px 12px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+}
+
+.toc-sublist .toc-link:hover {
+    color: var(--color-primary);
+}
+
+.toc-sublist .toc-link.active {
+    color: var(--color-primary);
+    background: var(--color-primary-ultra);
+    font-weight: 600;
+}
+
+/* ---- Support links ---- */
+
+.support-links {
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border-light);
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.support-links div {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--color-text-secondary);
+}
+
+.support-links a {
+    display: block;
+    color: var(--color-primary);
+    font-weight: 500;
+    padding: 3px 0;
+    font-size: 12.5px;
+}
+
+.support-links a:hover {
+    text-decoration: underline;
+}
+
+/* ============================================================================
+   MAIN CONTENT
+   ============================================================================ */
+
+.content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    padding: 32px 48px 80px;
+    max-width: calc(var(--content-max-width) + var(--sidebar-width) + 96px);
+}
+
+/* ---- Page Header ---- */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.breadcrumb span {
+    margin: 0 4px;
+    color: var(--color-border);
+}
+
+.page-title {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+    color: var(--color-text);
+}
+
+.page-subtitle {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    max-width: 600px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-success);
+    background: #ECFDF5;
+    border-radius: 100px;
+    white-space: nowrap;
+}
+
+.badge-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--color-success);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.4; }
+}
+
+/* ============================================================================
+   CONTENT CARDS (Sections)
+   ============================================================================ */
+
+.content-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition-normal);
+}
+
+.content-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* Scroll-margin so anchors don't hide under sticky elements */
+.content-card[id] {
+    scroll-margin-top: 24px;
+}
+
+/* ============================================================================
+   TYPOGRAPHY INSIDE CARDS
+   ============================================================================ */
+
+.content-card h2 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--color-text);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--color-primary-light);
+}
+
+.content-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-top: 28px;
+    margin-bottom: 12px;
+}
+
+.content-card h3[id] {
+    scroll-margin-top: 24px;
+}
+
+.content-card h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    margin-top: 22px;
+    margin-bottom: 10px;
+}
+
+.content-card p {
+    margin-bottom: 14px;
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+}
+
+.content-card strong {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+/* ---- Lists ---- */
+
+.content-card ul,
+.content-card ol {
+    margin: 10px 0 16px 24px;
+    color: var(--color-text-secondary);
+}
+
+.content-card li {
+    margin-bottom: 6px;
+    line-height: 1.7;
+}
+
+.content-card li strong {
+    color: var(--color-text);
+}
+
+.content-card ol li {
+    padding-left: 4px;
+}
+
+/* ============================================================================
+   INLINE CODE & CODE BLOCKS
+   ============================================================================ */
+
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Menlo', monospace;
+    font-size: 0.88em;
+}
+
+.content-card code {
+    background: var(--color-code-bg);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--color-primary-darker);
+    font-weight: 500;
+}
+
+pre {
+    background: var(--color-code-block-bg);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.15);
+}
+
+pre code,
+.content-card pre code {
+    background: none;
+    padding: 0;
+    color: var(--color-code-text);
+    font-size: 13px;
+    line-height: 1.65;
+    font-weight: 400;
+    border-radius: 0;
+}
+
+/* Custom scrollbar for code blocks */
+pre::-webkit-scrollbar {
+    height: 6px;
+}
+pre::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+}
+pre::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+}
+
+/* ============================================================================
+   CALLOUT BOX
+   ============================================================================ */
+
+.callout {
+    background: var(--color-callout-bg);
+    border: 1px solid var(--color-callout-border);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+}
+
+.callout strong {
+    color: var(--color-primary-darker);
+}
+
+.callout a {
+    font-weight: 600;
+}
+
+/* ============================================================================
+   STEPS GRID (High-level flow box)
+   ============================================================================ */
+
+.steps-grid {
+    background: linear-gradient(135deg, var(--color-primary-ultra) 0%, #F0F9FF 100%);
+    border: 1px solid var(--color-callout-border);
+    border-radius: var(--radius-md);
+    padding: 24px 28px;
+    margin: 20px 0;
+}
+
+.step-pill {
+    display: inline-block;
+    margin-bottom: 14px;
+}
+
+.step-pill span {
+    display: inline-block;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 5px 14px;
+    border-radius: 100px;
+}
+
+.steps-grid ol {
+    margin-left: 20px;
+    color: var(--color-text-secondary);
+}
+
+.steps-grid li {
+    margin-bottom: 6px;
+    line-height: 1.65;
+}
+
+/* ============================================================================
+   FAQ
+   ============================================================================ */
+
+.faq-item {
+    border-bottom: 1px solid var(--color-border-light);
+    padding: 18px 0;
+}
+
+.faq-item:last-of-type {
+    border-bottom: none;
+}
+
+.faq-q {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 8px;
+    cursor: default;
+    position: relative;
+    padding-left: 22px;
+}
+
+.faq-q::before {
+    content: 'Q';
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--color-primary);
+    background: var(--color-primary-light);
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    line-height: 1;
+}
+
+.faq-a {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+    padding-left: 22px;
+}
+
+/* ============================================================================
+   FEEDBACK BOX
+   ============================================================================ */
+
+.feedback {
+    margin-top: 32px;
+    padding: 20px 24px;
+    background: var(--color-bg);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.feedback-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.feedback-buttons button {
+    padding: 6px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    transition: all var(--transition-fast);
+}
+
+.feedback-buttons button:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-primary-ultra);
+}
+
+.feedback-buttons button.selected {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+}
+
+/* ============================================================================
+   MOBILE HAMBURGER (hidden by default)
+   ============================================================================ */
+
+.sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 200;
+    width: 40px;
+    height: 40px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-md);
+    transition: background var(--transition-fast);
+}
+
+.sidebar-toggle:hover {
+    background: var(--color-primary-ultra);
+}
+
+.sidebar-toggle svg {
+    width: 20px;
+    height: 20px;
+    color: var(--color-text);
+}
+
+/* Overlay for mobile sidebar */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    z-index: 90;
+    backdrop-filter: blur(2px);
+}
+
+.sidebar-overlay.visible {
+    display: block;
+}
+
+/* ============================================================================
+   RESPONSIVE
+   ============================================================================ */
+
+@media (max-width: 1024px) {
+    .content {
+        padding: 28px 32px 60px;
+    }
+
+    .content-card {
+        padding: 28px 28px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar-toggle {
+        display: flex;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .content {
+        margin-left: 0;
+        padding: 72px 20px 60px;
+    }
+
+    .page-title {
+        font-size: 24px;
+    }
+
+    .content-card {
+        padding: 24px 20px;
+        border-radius: var(--radius-md);
+    }
+
+    .content-card h2 {
+        font-size: 20px;
+    }
+
+    .content-card h3 {
+        font-size: 16px;
+    }
+
+    pre {
+        padding: 16px;
+    }
+
+    pre code {
+        font-size: 12px;
+    }
+
+    .feedback {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .content {
+        padding: 64px 14px 40px;
+    }
+
+    .content-card {
+        padding: 20px 16px;
+    }
+
+    .page-title {
+        font-size: 22px;
+    }
+
+    .steps-grid {
+        padding: 18px 16px;
+    }
+}
+
+/* ============================================================================
+   SELECTION & ACCESSIBILITY
+   ============================================================================ */
+
+::selection {
+    background: var(--color-primary-light);
+    color: var(--color-primary-darker);
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ============================================================================
+   PRINT STYLES
+   ============================================================================ */
+
+@media print {
+    .sidebar,
+    .sidebar-toggle,
+    .sidebar-overlay,
+    .feedback {
+        display: none !important;
+    }
+
+    .content {
+        margin-left: 0;
+        padding: 0;
+        max-width: 100%;
+    }
+
+    .content-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    pre {
+        background: #f5f5f5 !important;
+        color: #333 !important;
+    }
+
+    pre code {
+        color: #333 !important;
+    }
+}

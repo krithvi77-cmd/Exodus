@@ -1,0 +1,133 @@
+response
+
+TARGET-POST] Status: 201
+[TARGET-POST] Status: 400
+Migration Error Body: {"error_code":1006,"message":"Invalid value passed for Web page URL"}
+[TARGET-POST] Status: 201
+[TARGET-POST] Status: 400
+Migration Error Body: {"error_code":2026,"message":"As per our terms of service, we do not allow monitoring of public domains. If you are the owner of this domain, please contact support for assistance.","error_info":{"As per our terms of service, we do not allow monitoring of public domains. If you are the owner of this domain, please contact support for assistance.":"host_name : www.google.com"}}
+[TARGET-POST] Status: 201
+Migration Error Body: {"error_code":1004,"message":"Parameter missing.","error_info":{"Parameter missing":"dns_port"}}
+[TARGET-POST] Status: 400
+
+
+
+
+
+
+failed monitors
+
+
+{
+  "websocket": "ws://google.com",
+  "check_frequency": "5",
+  "threshold_profile_id": "50971000000009001",
+  "display_name": "4-websocket-1",
+  "type": "WEBSOCKET",
+  "user_group_ids": [
+    "50971000000003013"
+  ],
+  "location_profile_id": "50971000000003039",
+  "notification_profile_id": "50971000000009004",
+  "timeout": 30,
+  "website": ""
+}
+
+
+{
+  "domain_name": "www.test.com",
+  "dns_host": "8.8.8.8",
+  "check_frequency": "1",
+  "dns_port": "53",
+  "threshold_profile_id": "50971000000120419",
+  "display_name": "1-Google DNS",
+  "type": "DNS",
+  "user_group_ids": [
+    "50971000000003013"
+  ],
+  "location_profile_id": "50971000000003039",
+  "notification_profile_id": "50971000000009004",
+  "timeout": 30
+}
+
+
+site 24x7 documenation
+WebSocket
+Monitor availability and end user experience of the WebSocket from 100+ locations.
+
+Attribute	Type	Description
+display_name	string	Mandatory
+Name for the monitor.
+type	string	Mandatory
+WEBSOCKET
+websocket	string	Mandatory
+WebSocket address to monitor.
+check_frequency	string	Mandatory
+Check interval for monitoring.
+timeout	int	Mandatory
+Timeout for connecting to WebSocket.
+Range 1 - 45.
+location_profile_id	string	Mandatory
+Location Profile to be associated with the monitor.
+Create new location profile or find your preferred location profile’s ID.
+notification_profile_id	string	Mandatory
+Notification profile to be associated with the monitor.
+Create new notification profile or find your preferred notification profile’s ID.
+threshold_profile_id	string	Mandatory
+Threshold profile to be associated with the monitor.
+Create new threshold profile or find your preferred threshold profile’s ID.
+user_group_ids	array	Mandatory, if on_call_schedule_id is not choosen
+User group to be notified on down.
+Create new user group or find your preferred user group’s ID.
+
+
+DNS Server
+Continuously check your DNS server at regular intervals for optimum performance and ensure DNS lookup is working properly.
+
+Attribute	Type	Description
+display_name	string	Mandatory
+Name for the monitor.
+type	string	Mandatory
+DNS
+dns_host	string	Mandatory
+DNS Name Server to be monitored
+dns_port	int	Mandatory
+Port for DNS access. Default value: 53
+use_ipv6	boolean	Select IPv6 for monitoring the websites hosted with IPv6 address. If you choose non IPv6 supported locations, monitoring will happen through IPv4.
+domain_name	string	Mandatory
+Domain name to be resolved.
+check_frequency	string	Mandatory
+Check interval for monitoring.
+timeout	int	Mandatory
+Timeout for connecting to DNS Server.
+Range 1 - 45.
+location_profile_id	string	Mandatory
+Location Profile to be associated with the monitor.
+Create new location profile or find your preferred location profile’s ID.
+notification_profile_id	string	Mandatory
+Notification profile to be associated with the monitor.
+Create new notification profile or find your preferred notification profile’s ID.
+threshold_profile_id	string	Mandatory
+Threshold profile to be associated with the monitor.
+Create new threshold profile or find your preferred threshold profile’s ID.
+user_group_ids	array	Mandatory, if on_call_schedule_id is not choosen
+User group to be notified on down.
+Create new user group or find your preferred user group’s ID.
+on_call_schedule_id	string	Mandatory, if user_group_ids is not choosen
+On-Call Schedule of your choice.
+Create new On-Call Schedule or find your preferred On-Call Schedule ID.
+monitor_groups	array	Group IDs to associate monitor.
+Create new monitor group or find your preferred monitor group’s ID.
+dependency_resource_ids	array	Suppress alert when dependent monitor(s) is down
+lookup_type	int	Lookup Type
+search_config	JSON array	Value to be checked against resolved values. Choose a JSON Format based on your configured lookup type.
+protocol	int	Mandatory
+HTTP protocol version of your preference for communication with the server. Default value: 0.
+dnssec	boolean	Pass dnssec parameter to enable Site24x7 to validate DNS responses. Know More
+action_ids	JSON array	Action to be performed on monitor status changes.
+JSON Format {action_id: “$action_id”, alert_type: $action_rule_constants}.
+Create new action or find your preferred action’s ID.
+third_party_services	array	Third party services to be notified.
+tag_ids	array	Tag IDs to associate monitor.
+Create new tag or find your preferred tag’s ID.
+deep_discovery	boolean	Enable this attribute to auto discover and set up monitoring for all the related resources for the domain_name.

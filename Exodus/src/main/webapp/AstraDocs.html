@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Exodus – Migration Framework Guide</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="AstraDocs.css">
+</head>
+<body>
+
+<!-- Mobile sidebar toggle -->
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+</button>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="layout">
+
+    <!-- Sidebar / TOC -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <span>Exo</span>dus
+        </div>
+        <div class="sidebar-subtitle">
+            Migration Framework &bull; v1.0
+        </div>
+
+        <div class="sidebar-section-title">On this page</div>
+        <ul class="toc-list">
+            <li class="toc-item"><a href="#overview" class="toc-link active">Overview</a></li>
+            <li class="toc-item"><a href="#backend-config" class="toc-link">Backend Configuration</a></li>
+            <li class="toc-item"><a href="#prerequisites" class="toc-link">Prerequisites</a></li>
+            <li class="toc-item"><a href="#supported-migrations" class="toc-link">Supported Migration Paths</a></li>
+            <li class="toc-item"><a href="#accessing" class="toc-link">Accessing Exodus</a></li>
+            <li class="toc-item">
+                <a href="#wizard-flow" class="toc-link">Migration Wizard – Steps</a>
+                <ul class="toc-sublist">
+                    <li><a href="#step1" class="toc-link">Step 1 – Target Auth</a></li>
+                    <li><a href="#step2" class="toc-link">Step 2 – Source</a></li>
+                    <li><a href="#step3" class="toc-link">Step 3 – Credentials</a></li>
+                    <li><a href="#step4" class="toc-link">Step 4 – Review</a></li>
+                    <li><a href="#step5" class="toc-link">Step 5 – Migrate</a></li>
+                </ul>
+            </li>
+            <li class="toc-item"><a href="#environments" class="toc-link">Managing Environments</a></li>
+            <li class="toc-item"><a href="#errors" class="toc-link">Responses &amp; Errors</a></li>
+            <li class="toc-item"><a href="#faq" class="toc-link">Troubleshooting &amp; FAQ</a></li>
+        </ul>
+
+        <div class="support-links">
+            <div>Need help?</div>
+            <a href="mailto:anas75sm@gmail.com">Email Support</a>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="content">
+        <header class="page-header">
+            <div>
+                <div class="breadcrumb">
+                    Docs <span>&rsaquo;</span> Framework <span>&rsaquo;</span> User Guide
+                </div>
+                <h1 class="page-title">Exodus Migration Framework</h1>
+                <p class="page-subtitle">
+                    Developer-configurable migration framework. Examples in this guide use Site24x7 monitor entities as an example target.
+                </p>
+            </div>
+            <div>
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    Production Ready &middot; UI v2.x
+                </div>
+            </div>
+        </header>
+
+        <section class="content-card" id="overview">
+            <h2>Overview</h2>
+            <p>
+                <strong>Exodus</strong> is a web-based migration framework designed to help you move
+                <strong>product configurations</strong> between competing or related products in a predictable way.
+                The framework uses XML-based mapping configurations to define how entities from source products are
+                transformed and mapped into target product formats.
+            </p>
+            <p>
+                <strong>Example deployment:</strong> In this instance, Exodus is configured to migrate
+                <strong>synthetic monitoring entities</strong> (such as REST API, URL, SSL, DNS, Port, Ping,
+                WebSocket monitors) from source vendors like Datadog or New Relic into a target monitoring platform
+                such as <strong>Site24x7</strong>. However, the framework can be adapted to migrate any type of
+                configuration between products that expose APIs.
+            </p>
+            <p>The framework:</p>
+            <ul>
+                <li>Connects securely to a <strong>target product</strong> (for example, Site24x7) using its authentication model.</li>
+                <li>Connects to one or more <strong>source products</strong> (for example, Datadog or New Relic) using their APIs.</li>
+                <li>Automatically discovers, normalizes, and maps entities (monitors in the Site24x7 example) into the target product model using XML-defined rules.</li>
+                <li>Provides an operator console for migration engineers to review and adjust the resulting objects before creating them in the target product.</li>
+            </ul>
+
+            <div class="callout">
+                <strong>Important for Developers:</strong> Before migration teams can run Exodus, developers must configure
+                XML mapping files that define how source entities map to target entities. See the
+                <a href="#backend-config">Backend Configuration</a> section for details.
+            </div>
+
+            <div class="steps-grid">
+                <div class="step-pill"><span>High level flow</span></div>
+                <ol>
+                    <li>Authenticate with the <strong>target product</strong> (example: Site24x7).</li>
+                    <li>Select your <strong>source product</strong> (example: Datadog).</li>
+                    <li>Enter source product credentials.</li>
+                    <li>Fetch, review, and optionally edit entities to be migrated.</li>
+                    <li>Run the migration to create entities in the target product.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="content-card" id="backend-config">
+            <h2>Backend Configuration (Developer Setup)</h2>
+            <p>
+                <strong>Exodus is a developer-configurable framework.</strong> Before migration engineers can run migrations,
+                developers must configure XML mapping files that define how entities from source products are normalized
+                and mapped to target product formats.
+            </p>
+            <div class="callout">
+                <strong>Audience:</strong> This section is for <strong>developers / solution engineers</strong> who are implementing a migration path into their product.
+                The UI wizard later in this guide is an <strong>operator workflow</strong> that relies on these mappings.
+            </div>
+
+            <h3>Configuration Files</h3>
+            <p>The framework uses two primary XML configuration files, plus an optional table-display section within the normalization rules:</p>
+
+            <h4>1. Normalization Rules (<code>normalization-rules.xml</code>)</h4>
+            <p>
+                This file defines how to extract and normalize entity data from source products. The root element
+                is <code>&lt;normalization-rules&gt;</code>, and it contains the following key sections:
+            </p>
+            <ul>
+                <li><strong>Vendor definitions</strong> (<code>&lt;vendor name="..."&gt;</code>) &mdash; one block per source product, containing:
+                    <ul>
+                        <li><code>&lt;api&gt;</code> &mdash; the base API URL template (may include <code>{domain}</code> placeholders).</li>
+                        <li><code>&lt;Credentials&gt;</code> &mdash; a list of <code>&lt;key label="..." id="..." /&gt;</code> elements that define which credentials the operator must provide.</li>
+                        <li><code>&lt;entities endpoint="..." root-path="..."&gt;</code> &mdash; the API endpoint to call and the JSONPath root for the response array.</li>
+                    </ul>
+                </li>
+                <li><strong>Entity type mappings</strong> (<code>&lt;entity-type&gt;</code>) &mdash; nested inside <code>&lt;entities&gt;</code>, each with three attributes:
+                    <ul>
+                        <li><code>vendor-type</code> &mdash; the type string used by the source product (e.g. <code>api</code>, <code>browser</code>, <code>SIMPLE</code>).</li>
+                        <li><code>sub-type</code> &mdash; an optional sub-type to distinguish variants (e.g. <code>http</code>, <code>websocket</code>, <code>ssl</code>, <code>dns</code>, <code>tcp</code>, <code>icmp</code>).</li>
+                        <li><code>framework-type</code> &mdash; the unified type used by Exodus internally (e.g. <code>REST_API</code>, <code>URL</code>, <code>DNS</code>).</li>
+                    </ul>
+                </li>
+                <li><strong>Field extraction rules</strong> (<code>&lt;field&gt;</code>) &mdash; inside each <code>&lt;entity-type&gt;</code>, with:
+                    <ul>
+                        <li><code>&lt;normalized-name&gt;</code> &mdash; the standardized field name the framework uses internally (e.g. <code>entity_name</code>, <code>entity_url</code>, <code>frequency_seconds</code>).</li>
+                        <li><code>&lt;source-jsonpath&gt;</code> &mdash; a JSONPath expression that extracts the value from the source API response (e.g. <code>$.name</code>, <code>$.config.request.url</code>).</li>
+                    </ul>
+                </li>
+                <li><strong>Table display configuration</strong> (<code>&lt;table-config&gt;</code>) &mdash; defines how each entity type is rendered in the Step 4 review table, including column fields, labels, editability, and widths.</li>
+            </ul>
+
+            <p><strong>Example &mdash; vendor with entity types and fields (from the actual file):</strong></p>
+            <pre><code>&lt;normalization-rules&gt;
+
+  &lt;vendor name="datadog"&gt;
+    &lt;api&gt;https://api.{domain}/api/v1&lt;/api&gt;
+
+    &lt;Credentials&gt;
+      &lt;key label="DD-API-Key" id="DD-API-KEY" /&gt;
+      &lt;key label="DD-APPLICATION-Key" id="DD-APPLICATION-KEY" /&gt;
+      &lt;key label="Datadog Site (e.g. us5.datadoghq.com)" id="domain" /&gt;
+    &lt;/Credentials&gt;
+
+    &lt;entities endpoint="/synthetics/tests" root-path="$.tests"&gt;
+
+      &lt;entity-type vendor-type="api" sub-type="http" framework-type="REST_API"&gt;
+        &lt;field&gt;
+          &lt;normalized-name&gt;entity_name&lt;/normalized-name&gt;
+          &lt;source-jsonpath&gt;$.name&lt;/source-jsonpath&gt;
+        &lt;/field&gt;
+        &lt;field&gt;
+          &lt;normalized-name&gt;entity_url&lt;/normalized-name&gt;
+          &lt;source-jsonpath&gt;$.config.request.url&lt;/source-jsonpath&gt;
+        &lt;/field&gt;
+        &lt;field&gt;
+          &lt;normalized-name&gt;method&lt;/normalized-name&gt;
+          &lt;source-jsonpath&gt;$.config.request.method&lt;/source-jsonpath&gt;
+        &lt;/field&gt;
+        &lt;field&gt;
+          &lt;normalized-name&gt;frequency_seconds&lt;/normalized-name&gt;
+          &lt;source-jsonpath&gt;$.options.tick_every&lt;/source-jsonpath&gt;
+        &lt;/field&gt;
+      &lt;/entity-type&gt;
+
+      &lt;entity-type vendor-type="api" sub-type="ssl" framework-type="SSL_CERT"&gt;
+        ...
+      &lt;/entity-type&gt;
+
+    &lt;/entities&gt;
+  &lt;/vendor&gt;
+
+&lt;/normalization-rules&gt;</code></pre>
+
+            <p><strong>Example &mdash; table display configuration (from the actual file):</strong></p>
+            <pre><code>&lt;table-config&gt;
+  &lt;entity-type name="REST_API" display-name="REST API Entities"&gt;
+    &lt;columns&gt;
+      &lt;column field="display_name" label="Entity Name" editable="true" width="200px" /&gt;
+      &lt;column field="website" label="URL/Endpoint" editable="true" width="300px" /&gt;
+      &lt;column field="http_method" label="HTTP Method" editable="true" width="100px" /&gt;
+      &lt;column field="check_frequency" label="Interval (min)" editable="true" width="100px" /&gt;
+    &lt;/columns&gt;
+  &lt;/entity-type&gt;
+&lt;/table-config&gt;</code></pre>
+
+            <h4>2. Target Mapping Rules (<code>site24x7-mappings.xml</code> or equivalent)</h4>
+            <p>
+                This file defines how normalized entities are transformed and mapped into the target product format. The root
+                element is <code>&lt;site24x7-mappings&gt;</code> (named after the target product), and it contains:
+            </p>
+            <ul>
+                <li><strong>Regional settings</strong> (<code>&lt;settings&gt;</code>) &mdash; a <code>&lt;regions&gt;</code> block with one <code>&lt;region&gt;</code> element per supported data center, each specifying:
+                    <ul>
+                        <li><code>id</code> &mdash; short region code (e.g. <code>in</code>, <code>us</code>, <code>eu</code>, <code>au</code>, <code>jp</code>, <code>cn</code>).</li>
+                        <li><code>accounts-url</code> &mdash; the OAuth/accounts endpoint for that region.</li>
+                        <li><code>base-url</code> &mdash; the target product API base URL for that region.</li>
+                    </ul>
+                </li>
+                <li><strong>Entities endpoint</strong> (<code>&lt;entities endpoint="/monitors"&gt;</code>) &mdash; the target API path used to create entities.</li>
+                <li><strong>Entity type definitions</strong> (<code>&lt;entity-type name="..."&gt;</code>) &mdash; one block per framework type (e.g. <code>REST_API</code>, <code>URL</code>, <code>SSL_CERT</code>).</li>
+                <li><strong>Field mapping rules</strong> (<code>&lt;field target-field="..." type="single|list"&gt;</code>) &mdash; each field may contain:
+                    <ul>
+                        <li><code>&lt;vendor name="..."&gt;</code> blocks with a <code>&lt;source-key&gt;</code> (the normalized field name to read) and an optional <code>&lt;default-value&gt;</code>.</li>
+                        <li><code>&lt;transform&gt;</code> &mdash; an optional transformation function (e.g. <code>seconds-to-minutes</code>).</li>
+                    </ul>
+                </li>
+                <li><strong>API lookup fields</strong> &mdash; fields that resolve dynamic IDs from the target product at migration time, containing:
+                    <ul>
+                        <li><code>&lt;resolve-by&gt;api&lt;/resolve-by&gt;</code> &mdash; indicates this field requires a live API lookup.</li>
+                        <li><code>&lt;lookup-endpoint response-path="$.data"&gt;</code> &mdash; the target API endpoint to query plus the JSONPath to the result array.</li>
+                        <li><code>&lt;match-on&gt;</code> &mdash; the field name in the lookup response to match against (e.g. <code>profile_name</code>, <code>display_name</code>).</li>
+                        <li><code>&lt;id-field&gt;</code> &mdash; the field whose value is used as the resolved ID (e.g. <code>profile_id</code>, <code>user_group_id</code>).</li>
+                        <li><code>&lt;default-value&gt;</code> &mdash; fallback name to match if none is specified (e.g. <code>World wide Locations</code>).</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <p><strong>Example &mdash; regional settings (from the actual file):</strong></p>
+            <pre><code>&lt;site24x7-mappings&gt;
+
+  &lt;settings&gt;
+    &lt;regions&gt;
+      &lt;region id="in" accounts-url="https://accounts.zoho.in"
+              base-url="https://www.site24x7.in/api" /&gt;
+      &lt;region id="us" accounts-url="https://accounts.zoho.com"
+              base-url="https://www.site24x7.com/api" /&gt;
+      &lt;region id="eu" accounts-url="https://accounts.zoho.eu"
+              base-url="https://www.site24x7.eu/api" /&gt;
+      &lt;region id="au" accounts-url="https://accounts.zoho.com.au"
+              base-url="https://www.site24x7.com.au/api" /&gt;
+    &lt;/regions&gt;
+    &lt;base-url&gt;https://www.site24x7.in/api&lt;/base-url&gt;
+    &lt;accounts-url&gt;https://accounts.zoho.in&lt;/accounts-url&gt;
+  &lt;/settings&gt;
+
+  ...
+&lt;/site24x7-mappings&gt;</code></pre>
+
+            <p><strong>Example &mdash; entity type with direct field mappings and API lookups (from the actual file):</strong></p>
+            <pre><code>&lt;entities endpoint="/monitors"&gt;
+
+  &lt;entity-type name="REST_API"&gt;
+
+    &lt;!-- Direct field mapping with per-vendor source keys --&gt;
+    &lt;field target-field="display_name" type="single"&gt;
+      &lt;vendor name="datadog"&gt;
+        &lt;source-key&gt;entity_name&lt;/source-key&gt;
+      &lt;/vendor&gt;
+      &lt;vendor name="newrelic"&gt;
+        &lt;source-key&gt;entity_name&lt;/source-key&gt;
+      &lt;/vendor&gt;
+    &lt;/field&gt;
+
+    &lt;!-- Field with transform function --&gt;
+    &lt;field target-field="check_frequency" type="single"&gt;
+      &lt;vendor name="datadog"&gt;
+        &lt;source-key&gt;frequency_seconds&lt;/source-key&gt;
+      &lt;/vendor&gt;
+      &lt;vendor name="newrelic"&gt;
+        &lt;source-key&gt;frequency_minutes&lt;/source-key&gt;
+      &lt;/vendor&gt;
+      &lt;transform&gt;seconds-to-minutes&lt;/transform&gt;
+    &lt;/field&gt;
+
+    &lt;!-- API lookup field --&gt;
+    &lt;field target-field="location_profile_id" type="single"&gt;
+      &lt;resolve-by&gt;api&lt;/resolve-by&gt;
+      &lt;lookup-endpoint response-path="$.data"&gt;/location_profiles&lt;/lookup-endpoint&gt;
+      &lt;match-on&gt;profile_name&lt;/match-on&gt;
+      &lt;id-field&gt;profile_id&lt;/id-field&gt;
+      &lt;default-value&gt;World wide Locations&lt;/default-value&gt;
+    &lt;/field&gt;
+
+    &lt;!-- List-type API lookup field --&gt;
+    &lt;field target-field="user_group_ids" type="list"&gt;
+      &lt;resolve-by&gt;api&lt;/resolve-by&gt;
+      &lt;lookup-endpoint response-path="$.data"&gt;/user_groups&lt;/lookup-endpoint&gt;
+      &lt;match-on&gt;display_name&lt;/match-on&gt;
+      &lt;id-field&gt;user_group_id&lt;/id-field&gt;
+      &lt;default-value&gt;Admin Group&lt;/default-value&gt;
+    &lt;/field&gt;
+
+  &lt;/entity-type&gt;
+
+&lt;/entities&gt;</code></pre>
+
+            <h3>Configuration Workflow</h3>
+            <ol>
+                <li><strong>Analyze source and target APIs</strong> &mdash; Understand the data structures, authentication methods, and entity models for both products.</li>
+                <li><strong>Define normalization rules</strong> &mdash; In <code>normalization-rules.xml</code>, add a <code>&lt;vendor&gt;</code> block with <code>&lt;api&gt;</code>, <code>&lt;Credentials&gt;</code>, and <code>&lt;entities&gt;</code> containing <code>&lt;entity-type&gt;</code> elements with <code>&lt;field&gt;</code> / <code>&lt;source-jsonpath&gt;</code> extraction rules.</li>
+                <li><strong>Define target mappings</strong> &mdash; In <code>site24x7-mappings.xml</code>, add <code>&lt;entity-type&gt;</code> blocks with <code>&lt;field target-field="..." type="single|list"&gt;</code> entries that reference normalized field names via <code>&lt;source-key&gt;</code> or resolve IDs via <code>&lt;resolve-by&gt;api&lt;/resolve-by&gt;</code> lookups.</li>
+                <li><strong>Configure table display</strong> &mdash; In the <code>&lt;table-config&gt;</code> section of <code>normalization-rules.xml</code>, add <code>&lt;column&gt;</code> definitions for each entity type so the review table shows the right fields.</li>
+                <li><strong>Implement transformations</strong> &mdash; Add custom transformation functions to <code>TransformLibrary.java</code> if needed (e.g., <code>seconds-to-minutes</code> conversion).</li>
+                <li><strong>Test the configuration</strong> &mdash; Use development/staging environments to validate mappings before deploying to production.</li>
+            </ol>
+
+            <h3>Adding Support for New Products</h3>
+            <p>To add a new source vendor:</p>
+            <ol>
+                <li><strong>Add vendor definition</strong> &mdash; In <code>normalization-rules.xml</code>, add a new <code>&lt;vendor name="..."&gt;</code> section with <code>&lt;api&gt;</code>, <code>&lt;Credentials&gt;</code> (listing required <code>&lt;key&gt;</code> elements), and an <code>&lt;entities endpoint="..." root-path="..."&gt;</code> wrapper.</li>
+                <li><strong>Define entity type mappings</strong> &mdash; Inside <code>&lt;entities&gt;</code>, add <code>&lt;entity-type&gt;</code> elements using <code>vendor-type</code>, <code>sub-type</code>, and <code>framework-type</code> attributes to map source types to framework types.</li>
+                <li><strong>Configure field extraction</strong> &mdash; Add <code>&lt;field&gt;</code> entries with <code>&lt;normalized-name&gt;</code> and <code>&lt;source-jsonpath&gt;</code> to extract data from the vendor&rsquo;s API response.</li>
+                <li><strong>Update target mappings</strong> &mdash; In <code>site24x7-mappings.xml</code>, add <code>&lt;vendor name="..."&gt;</code> blocks inside existing <code>&lt;field&gt;</code> elements (or create new entity types) with the appropriate <code>&lt;source-key&gt;</code> and <code>&lt;default-value&gt;</code> entries.</li>
+                <li><strong>Add table columns</strong> &mdash; In the <code>&lt;table-config&gt;</code> section, add or update <code>&lt;entity-type&gt;</code> entries with <code>&lt;column&gt;</code> definitions for the review table.</li>
+                <li><strong>Update UI</strong> &mdash; Add the new vendor to the vendor selection UI in <code>Astra.html</code>.</li>
+            </ol>
+
+            <div class="callout">
+                <strong>Note:</strong> The framework&rsquo;s engine (<code>MainEngine.java</code>) and transformation library (<code>TransformLibrary.java</code>)
+                are product-agnostic. Most customization happens through the two XML configuration files, making it easy to extend
+                support for new products without modifying core Java code.
+            </div>
+
+            <h3>XML Tag Reference</h3>
+            <p>Quick reference of all tags used across both configuration files:</p>
+
+            <h4>normalization-rules.xml</h4>
+            <ul>
+                <li><code>&lt;normalization-rules&gt;</code> &mdash; root element.</li>
+                <li><code>&lt;vendor name="..."&gt;</code> &mdash; defines a source product (e.g. <code>datadog</code>, <code>newrelic</code>).</li>
+                <li><code>&lt;api&gt;</code> &mdash; base API URL template for the vendor.</li>
+                <li><code>&lt;Credentials&gt;</code> &mdash; container for required credential fields.</li>
+                <li><code>&lt;key label="..." id="..." /&gt;</code> &mdash; a single credential field with display label and internal ID.</li>
+                <li><code>&lt;entities endpoint="..." root-path="..."&gt;</code> &mdash; API endpoint and JSONPath to the response array.</li>
+                <li><code>&lt;entity-type vendor-type="..." sub-type="..." framework-type="..."&gt;</code> &mdash; maps a source entity type to a framework type.</li>
+                <li><code>&lt;field&gt;</code> &mdash; a single extraction rule within an entity type.</li>
+                <li><code>&lt;normalized-name&gt;</code> &mdash; the framework&rsquo;s internal field name.</li>
+                <li><code>&lt;source-jsonpath&gt;</code> &mdash; JSONPath expression to extract the value from the source response.</li>
+                <li><code>&lt;table-config&gt;</code> &mdash; UI table display configuration.</li>
+                <li><code>&lt;column field="..." label="..." editable="..." width="..." /&gt;</code> &mdash; defines a table column.</li>
+            </ul>
+
+            <h4>site24x7-mappings.xml</h4>
+            <ul>
+                <li><code>&lt;site24x7-mappings&gt;</code> &mdash; root element.</li>
+                <li><code>&lt;settings&gt;</code> &mdash; regional and default URL configuration.</li>
+                <li><code>&lt;regions&gt;</code> &mdash; container for all supported data-center regions.</li>
+                <li><code>&lt;region id="..." accounts-url="..." base-url="..." /&gt;</code> &mdash; a single region definition.</li>
+                <li><code>&lt;base-url&gt;</code> / <code>&lt;accounts-url&gt;</code> &mdash; default URLs used if no region is selected.</li>
+                <li><code>&lt;entities endpoint="..."&gt;</code> &mdash; the target API path for creating entities.</li>
+                <li><code>&lt;entity-type name="..."&gt;</code> &mdash; defines mappings for one framework entity type.</li>
+                <li><code>&lt;field target-field="..." type="single|list"&gt;</code> &mdash; a target field mapping.</li>
+                <li><code>&lt;vendor name="..."&gt;</code> &mdash; vendor-specific source key override.</li>
+                <li><code>&lt;source-key&gt;</code> &mdash; the normalized field name to read from.</li>
+                <li><code>&lt;default-value&gt;</code> &mdash; fallback value when the source field is absent.</li>
+                <li><code>&lt;transform&gt;</code> &mdash; a named transformation function (e.g. <code>seconds-to-minutes</code>).</li>
+                <li><code>&lt;resolve-by&gt;</code> &mdash; resolution strategy (currently <code>api</code>).</li>
+                <li><code>&lt;lookup-endpoint response-path="..."&gt;</code> &mdash; target API endpoint to query for lookup data.</li>
+                <li><code>&lt;match-on&gt;</code> &mdash; response field used to match against (e.g. <code>profile_name</code>).</li>
+                <li><code>&lt;id-field&gt;</code> &mdash; response field whose value becomes the resolved ID.</li>
+            </ul>
+
+            <h3>File Locations</h3>
+            <p>Configuration files should be placed in:</p>
+            <ul>
+                <li><code>src/main/webapp/WEB-INF/normalization-rules.xml</code></li>
+                <li><code>src/main/webapp/WEB-INF/site24x7-mappings.xml</code> (or your target-specific mapping file)</li>
+            </ul>
+            <p>These files are loaded at runtime by the framework&rsquo;s <code>XmlLoader</code> class.</p>
+        </section>
+
+        <section class="content-card" id="prerequisites">
+            <h2>Prerequisites</h2>
+            <p>Before running a migration using this framework, ensure you have the following:</p>
+            <h3>Target product account (example: Site24x7)</h3>
+            <ul>
+                <li>An active account in the <strong>target platform</strong> you are migrating into (for this example, <strong>Site24x7</strong>).</li>
+                <li>Permission to create and manage the relevant entity types (monitors in this example).</li>
+                <li>Any credentials required for API access &mdash; for Site24x7 this is typically a <strong>Client ID</strong>, <strong>Client Secret</strong>, and <strong>Refresh Token</strong>.</li>
+            </ul>
+
+            <h3>Source product access</h3>
+            <p>For each source product you plan to migrate from, you need the credentials listed in its <code>&lt;Credentials&gt;</code> section in <code>normalization-rules.xml</code>:</p>
+            <ul>
+                <li><strong>Datadog</strong>: <code>DD-API-KEY</code>, <code>DD-APPLICATION-KEY</code>, and <code>domain</code> (e.g. <code>us5.datadoghq.com</code>).</li>
+                <li><strong>New Relic</strong>: <code>Api-Key</code> and <code>domain</code> (e.g. <code>synthetics.newrelic.com</code>).</li>
+                <li>All keys must have read permission on the relevant entity/monitor APIs.</li>
+            </ul>
+
+            <h3>Exodus URL and browser</h3>
+            <ul>
+                <li>The URL where your Exodus operator console is deployed (for example, <code>https://&lt;your-domain&gt;/Exodus/Astra.html</code>).</li>
+                <li>A modern browser (Chrome, Edge, Firefox, or Safari) with JavaScript enabled.</li>
+            </ul>
+        </section>
+
+        <section class="content-card" id="supported-migrations">
+            <h2>Supported Migration Paths</h2>
+            <h3>Target platform (current configuration)</h3>
+            <p>
+                The target is defined in <code>site24x7-mappings.xml</code> via <code>&lt;settings&gt;</code> / <code>&lt;regions&gt;</code>. The current deployment supports:
+            </p>
+            <ul>
+                <li><strong>Site24x7</strong> &mdash; regions: <code>in</code> (India), <code>us</code> (United States), <code>eu</code> (Europe), <code>au</code> (Australia), <code>jp</code> (Japan), <code>cn</code> (China).</li>
+            </ul>
+
+            <h3>Source products (current configuration)</h3>
+            <p>Source vendors are defined in <code>normalization-rules.xml</code> via <code>&lt;vendor name="..."&gt;</code> blocks:</p>
+            <ul>
+                <li><strong>Datadog</strong> &mdash; API endpoint: <code>https://api.{domain}/api/v1/synthetics/tests</code>
+                    <ul>
+                        <li>Credentials required: <code>DD-API-KEY</code>, <code>DD-APPLICATION-KEY</code>, <code>domain</code></li>
+                        <li>Supported source types: <code>api/http</code>, <code>browser</code>, <code>api/websocket</code>, <code>api/ssl</code>, <code>api/dns</code>, <code>api/tcp</code>, <code>api/icmp</code>, <code>api/grpc</code>, <code>api/multi</code></li>
+                    </ul>
+                </li>
+                <li><strong>New Relic</strong> &mdash; API endpoint: <code>https://{domain}/synthetics/api/v3/monitors</code>
+                    <ul>
+                        <li>Credentials required: <code>Api-Key</code>, <code>domain</code></li>
+                        <li>Supported source types: <code>BROWSER</code>, <code>SIMPLE</code>, <code>SCRIPT_BROWSER</code>, <code>SCRIPT_API</code></li>
+                    </ul>
+                </li>
+                <li>Additional vendors may appear in the UI as <em>Unavailable</em> or <em>Coming Soon</em>.</li>
+            </ul>
+
+            <h3>Framework entity types</h3>
+            <p>Source vendor types are mapped to these unified framework types via the <code>framework-type</code> attribute in <code>&lt;entity-type&gt;</code>:</p>
+            <ul>
+                <li><code>REST_API</code> &mdash; REST API entities (mapped from Datadog <code>api/http</code>, <code>api/grpc</code>, <code>api/multi</code>; New Relic <code>SCRIPT_API</code>).</li>
+                <li><code>URL</code> &mdash; HTTP/website entities (mapped from Datadog <code>browser</code>; New Relic <code>BROWSER</code>, <code>SIMPLE</code>, <code>SCRIPT_BROWSER</code>).</li>
+                <li><code>WEBSOCKET</code> &mdash; WebSocket endpoint entities (mapped from Datadog <code>api/websocket</code>).</li>
+                <li><code>SSL_CERT</code> &mdash; SSL certificate entities (mapped from Datadog <code>api/ssl</code>).</li>
+                <li><code>DNS</code> &mdash; DNS entities (mapped from Datadog <code>api/dns</code>).</li>
+                <li><code>PORT</code> &mdash; Port/TCP entities (mapped from Datadog <code>api/tcp</code>).</li>
+                <li><code>PING</code> &mdash; Ping/ICMP entities (mapped from Datadog <code>api/icmp</code>).</li>
+            </ul>
+
+            <div class="callout">
+                <strong>Note:</strong> Unsupported or unmapped entity types are skipped during migration. They are never modified or deleted in the source platform.
+            </div>
+        </section>
+
+        <section class="content-card" id="accessing">
+            <h2>Accessing the Operator Console</h2>
+            <ol>
+                <li>Open your browser.</li>
+                <li>Navigate to your Exodus URL, for example:
+                    <pre><code>https://&lt;your-domain&gt;/Exodus/Astra.html</code></pre>
+                </li>
+                <li>You will see:
+                    <ul>
+                        <li>A landing section describing the migration tool.</li>
+                        <li>A <strong>Start Migration</strong> button that opens the migration wizard.</li>
+                    </ul>
+                </li>
+            </ol>
+            <p>The wizard is structured as a five-step flow (shown here for the monitoring example):</p>
+            <ol>
+                <li>Target &mdash; authenticate with the target platform (example: Site24x7).</li>
+                <li>Source &mdash; choose your source product / vendor.</li>
+                <li>Credentials &mdash; configure vendor credentials.</li>
+                <li>Review &mdash; inspect and adjust entities (monitors in the example).</li>
+                <li>Migrate &mdash; create entities in the target platform.</li>
+            </ol>
+        </section>
+
+        <section class="content-card" id="wizard-flow">
+            <h2>Migration Wizard – Step-by-Step</h2>
+
+            <h3 id="step1">Step 1 – Authenticate with the Target Platform</h3>
+            <p>In this step, you link Exodus to the platform you are migrating into (for this example, <strong>Site24x7</strong>).
+                The available regions are defined in <code>site24x7-mappings.xml</code> under <code>&lt;settings&gt;</code> / <code>&lt;regions&gt;</code>.</p>
+            <ol>
+                <li>Click <strong>Start Migration</strong> to open the wizard.</li>
+                <li>In the <strong>Target Credentials</strong> step, provide the required fields for your target. For Site24x7, this includes:
+                    <ul>
+                        <li><strong>Data Center (DC)</strong>: select the region where your Site24x7 account is hosted &mdash; options include:
+                            <code>India (in)</code>, <code>United States (us)</code>, <code>Europe (eu)</code>,
+                            <code>Australia (au)</code>, <code>Japan (jp)</code>, <code>China (cn)</code>.</li>
+                        <li><strong>Client ID</strong>.</li>
+                        <li><strong>Client Secret</strong>.</li>
+                        <li><strong>Refresh Token</strong>.</li>
+                    </ul>
+                </li>
+                <li>Click <strong>Next</strong>.
+                    <ul>
+                        <li>Exodus uses the selected region to resolve the correct <code>accounts-url</code> and <code>base-url</code> from the mappings file.</li>
+                        <li>It then validates the credentials and retrieves an access token for the target platform.</li>
+                    </ul>
+                </li>
+            </ol>
+            <div class="callout">
+                <strong>If authentication fails:</strong> you will see a message such as
+                <code>Auth failed: ...</code>. Double&#8209;check the target platform credentials (for Site24x7: client ID, secret, refresh token,
+                and selected DC region), then try again.
+            </div>
+
+            <h3 id="step2">Step 2 – Select Source Product / Vendor</h3>
+            <p>Next, choose the product you want to migrate entities from.</p>
+            <ol>
+                <li>In <strong>Select Source Vendor</strong>, click a vendor card such as <strong>Datadog</strong> or <strong>New Relic</strong> (in the monitoring example).</li>
+                <li>Cards marked as <em>Unavailable</em> are not currently enabled in your instance.</li>
+                <li>The selected card is highlighted and stored as your active source vendor.</li>
+                <li>Click <strong>Next</strong> to proceed.</li>
+            </ol>
+            <p>The backend uses the selected vendor to determine which credential fields are required in the next step.</p>
+
+            <h3 id="step3">Step 3 – Configure Source Product Credentials</h3>
+            <p>In this step, you provide credentials for Exodus to read entity definitions from the chosen source product.
+                The required fields are defined per vendor in <code>normalization-rules.xml</code> under <code>&lt;Credentials&gt;</code> / <code>&lt;key&gt;</code> elements.</p>
+            <ol>
+                <li>The wizard displays a dynamic form listing all required fields for the vendor. The fields depend on which vendor was selected:
+                    <ul>
+                        <li><strong>Datadog</strong> requires:
+                            <ul>
+                                <li><code>DD-API-KEY</code> &mdash; labelled &ldquo;DD-API-Key&rdquo;</li>
+                                <li><code>DD-APPLICATION-KEY</code> &mdash; labelled &ldquo;DD-APPLICATION-Key&rdquo;</li>
+                                <li><code>domain</code> &mdash; labelled &ldquo;Datadog Site&rdquo; (e.g. <code>us5.datadoghq.com</code>)</li>
+                            </ul>
+                        </li>
+                        <li><strong>New Relic</strong> requires:
+                            <ul>
+                                <li><code>Api-Key</code> &mdash; labelled &ldquo;API-Key&rdquo;</li>
+                                <li><code>domain</code> &mdash; labelled &ldquo;NewRelic Site&rdquo; (e.g. <code>synthetics.newrelic.com</code>)</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                <li>Fill in each field with valid values. Secret fields (keys, tokens) are rendered as password inputs.</li>
+                <li>Ensure no required field is left empty &mdash; otherwise you will be prompted to complete them before continuing.</li>
+                <li>Click <strong>Next</strong>.
+                    <ul>
+                        <li>The app sends the vendor name and credentials to the backend.</li>
+                        <li>Exodus calls the source vendor&rsquo;s API endpoint (defined by <code>&lt;entities endpoint="..."&gt;</code>) and fetches all entities.</li>
+                        <li>Simultaneously, it prepares target-side lookup data by calling the <code>&lt;lookup-endpoint&gt;</code> APIs defined in the mappings file (for Site24x7: location profiles, threshold profiles, notification profiles, user groups).</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <h3 id="step4">Step 4 – Fetch, Review, and Edit Entities</h3>
+            <p>This is the central review step where you decide what to migrate and how.
+                The table layout for each entity type is driven by the <code>&lt;table-config&gt;</code> section in <code>normalization-rules.xml</code>,
+                and the dropdown options are fetched from <code>&lt;lookup-endpoint&gt;</code> APIs defined in <code>site24x7-mappings.xml</code>.</p>
+
+            <h4>What you see</h4>
+            <ul>
+                <li>A <strong>summary header</strong> with:
+                    <ul>
+                        <li>Total number of entities discovered.</li>
+                        <li>Number of entity types.</li>
+                        <li>Number of entities currently selected.</li>
+                    </ul>
+                </li>
+                <li>Separate sections for each <strong>entity type</strong> (e.g. <code>REST_API</code>, <code>URL</code>, <code>SSL_CERT</code>, <code>DNS</code>, <code>PORT</code>, <code>PING</code>, <code>WEBSOCKET</code>), each shown with its <code>display-name</code> from <code>&lt;table-config&gt;</code> (e.g. &ldquo;REST API Entities&rdquo;, &ldquo;URL/Website Entities&rdquo;).</li>
+                <li>Table columns for each type are defined by <code>&lt;column&gt;</code> elements. For example, <code>REST_API</code> shows:
+                    <ul>
+                        <li><code>display_name</code> (Entity Name, editable, 200px)</li>
+                        <li><code>website</code> (URL/Endpoint, editable, 300px)</li>
+                        <li><code>http_method</code> (HTTP Method, editable, 100px)</li>
+                        <li><code>check_frequency</code> (Interval in minutes, editable, 100px)</li>
+                    </ul>
+                </li>
+                <li>Dropdowns for target-specific metadata resolved via <code>&lt;resolve-by&gt;api&lt;/resolve-by&gt;</code> fields, such as <strong>Location Profile</strong>, <strong>Threshold Profile</strong>, <strong>Notification Profile</strong>, and <strong>User Group</strong> (for Site24x7).</li>
+                <li>An <strong>Actions</strong> column with a <strong>View</strong> button for full details.</li>
+            </ul>
+
+            <h4>Selecting entities</h4>
+            <ul>
+                <li>Use the global <strong>Select All</strong> / <strong>Deselect All</strong> buttons to control every item at once.</li>
+                <li>Use the checkbox at the top of each type section to select or deselect all items of that type.</li>
+                <li>Use per-row checkboxes to include or exclude individual items.</li>
+                <li>The <strong>Selected</strong> count updates automatically as you make changes.</li>
+            </ul>
+
+            <h4>Editing items inline</h4>
+            <ul>
+                <li>Edit key text fields directly in the table &mdash; any column marked <code>editable="true"</code> in <code>&lt;table-config&gt;</code> can be modified (e.g. <code>display_name</code>, <code>website</code>, <code>check_frequency</code>).</li>
+                <li>Use the dropdowns in each row to set:
+                    <ul>
+                        <li><strong>Location Profile</strong> &mdash; populated from <code>/location_profiles</code> API.</li>
+                        <li><strong>Threshold Profile</strong> &mdash; populated from <code>/short/threshold_profiles/{TYPE}</code> API.</li>
+                        <li><strong>Notification Profile</strong> &mdash; populated from <code>/notification_profiles</code> API.</li>
+                        <li><strong>User Group</strong> &mdash; populated from <code>/user_groups</code> API.</li>
+                    </ul>
+                </li>
+                <li>These dropdowns are populated from the target platform via the <code>&lt;lookup-endpoint&gt;</code> definitions so migrated entities link to existing profiles, groups, and resources.</li>
+            </ul>
+
+            <h4>Viewing full item details</h4>
+            <ol>
+                <li>Click <strong>View</strong> in the Actions column next to any item.</li>
+                <li>A detailed modal opens, with fields organized into categories such as:
+                    <ul>
+                        <li><strong>Basic Information</strong></li>
+                        <li><strong>Connection Settings</strong></li>
+                        <li><strong>Monitoring Configuration</strong></li>
+                        <li><strong>Notifications</strong></li>
+                        <li><strong>Authentication</strong></li>
+                        <li><strong>Advanced Settings</strong></li>
+                        <li><strong>Other Properties</strong></li>
+                    </ul>
+                </li>
+                <li>Adjust any editable fields. Some fields may be rendered as toggles, dropdowns, or JSON editors depending on their type.</li>
+                <li>Click <strong>Save Changes</strong> to apply the edits and update the corresponding row in the review table.</li>
+            </ol>
+
+            <h3 id="step5">Step 5 – Run the Migration</h3>
+            <p>After reviewing and selecting entities, you can perform the actual migration into the target product.</p>
+            <ol>
+                <li>Ensure that at least one item is selected. The summary header shows how many will be migrated.</li>
+                <li>Click <strong>Migrate</strong> (the Next button label on Step 4).
+                    <ul>
+                        <li>Exodus compiles the selected items and all applied edits into a migration payload.</li>
+                        <li>Internal tracking fields are removed before sending data to the target platform.</li>
+                    </ul>
+                </li>
+                <li>The backend calls the target API endpoint defined by <code>&lt;entities endpoint="/monitors"&gt;</code> in <code>site24x7-mappings.xml</code> for each item and records a result per item.</li>
+                <li>On success, the wizard advances to <strong>Migration Complete</strong>:
+                    <ul>
+                        <li>You see a summary such as <em>"Successfully migrated X item(s) to the target platform."</em></li>
+                    </ul>
+                </li>
+                <li>Click <strong>Done</strong> to close the wizard and reset state for a new migration.</li>
+            </ol>
+
+            <div class="callout">
+                <strong>Recommendation:</strong> After a migration, log in to the target product (for this example, Site24x7) and verify that the created items
+                appear as expected with the correct profiles, groups, and configurations.
+            </div>
+        </section>
+
+        <section class="content-card" id="environments">
+            <h2>Managing Environments (Dev / Staging / Prod)</h2>
+            <p>Exodus can be deployed in multiple environments for any product family you support.</p>
+            <ul>
+                <li><strong>Development</strong> &mdash; for engineers to test mappings and new monitor types.</li>
+                <li><strong>Staging</strong> &mdash; for validating migrations against non-production vendor and target accounts.</li>
+                <li><strong>Production</strong> &mdash; for live customer migrations.</li>
+            </ul>
+            <p>Best practices:</p>
+            <ul>
+                <li>Use separate projects/tenants in the target platform (for example, separate Site24x7 accounts) for non-production testing.</li>
+                <li>Use test API keys for source vendors in development and staging.</li>
+                <li>Restrict access to the production Exodus URL to authorized operators only.</li>
+            </ul>
+        </section>
+
+        <section class="content-card" id="errors">
+            <h2>Responses and Error Handling</h2>
+            <p>Exodus provides clear messages for common error scenarios across products.</p>
+
+            <h3>API responses</h3>
+            <ul>
+                <li>If the target platform session expires (for example, Site24x7), you may see:
+                    <code>Session expired. Please re-authenticate.</code></li>
+                <li>If fetching data from the source fails, you may see:
+                    <code>Fetch failed: ...</code></li>
+                <li>For migration issues, individual items may be marked as failed with a specific reason in logs.</li>
+            </ul>
+
+            <h3>Common issues</h3>
+            <ul>
+                <li><strong>Invalid target credentials</strong> &mdash; verify credentials and regional settings for the target platform.</li>
+                <li><strong>Invalid or insufficient source credentials</strong> &mdash; confirm API keys and their scopes/permissions on the source side.</li>
+                <li><strong>Unexpectedly low item count</strong> &mdash; some entity types may be unsupported or filtered out by mapping rules.</li>
+                <li><strong>Network errors</strong> &mdash; ensure outbound connectivity to both the target and source product APIs.</li>
+            </ul>
+        </section>
+
+        <section class="content-card" id="faq">
+            <h2>Troubleshooting &amp; FAQ</h2>
+
+            <div class="faq-item">
+                <div class="faq-q">Why do I see fewer items than expected?</div>
+                <div class="faq-a">
+                    Some entity types may not yet be supported by your mapping configuration, or may lack required
+                    fields. In addition, your source API keys might not have permission to list all entities. Verify
+                    mapping coverage and API permissions on the source platform.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Can I run Exodus more than once?</div>
+                <div class="faq-a">
+                    Yes. You can run migrations repeatedly to onboard new items or adjust configurations. Simply
+                    repeat the wizard, fetch data again, and select the subset you want to migrate.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Does Exodus change anything in my source product?</div>
+                <div class="faq-a">
+                    No. Exodus only reads entity definitions from your source product. It <strong>does not</strong>
+                    modify or delete anything in the source. All write operations happen only in the target platform (for example, Site24x7).
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Can I undo a migration?</div>
+                <div class="faq-a">
+                    Exodus does not currently provide automatic rollback. If needed, delete unwanted items
+                    directly in the target product (for example, Site24x7). You can use migration logs or reports (if enabled in your deployment)
+                    to identify which items were created.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-q">Who should use Exodus?</div>
+                <div class="faq-a">
+                    Typical users are platform administrators, migration specialists, or implementation partners
+                    who are responsible for moving workloads from one product to another. In the monitoring example,
+                    this often includes Site24x7 administrators onboarding customers from Datadog or New Relic.
+                </div>
+            </div>
+
+            <div class="feedback">
+                <span>Was this document helpful?</span>
+                <div class="feedback-buttons">
+                    <button type="button">Yes</button>
+                    <button type="button">No</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="AstraDocs.js"></script>
+</body>
+</html>
